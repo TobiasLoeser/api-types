@@ -16,70 +16,18 @@ async function runDemo() {
     // ---------------------------------------------------------
     console.log("1️⃣  Lade das Menü (GraphQL)...");
     
-    // TODO 1: Schreibe eine GraphQL Query, die das 'menu' aufruft.
-    // - Übergib den Parameter: ingredient: "Salami"
-    // - Fordere die Felder an: name, price, ingredients
-    const graphqlQuery = `
-        query {
-            menu(ingredient: "Salami") {
-                id
-                name
-                price
-                ingredients
-            }
-        }
-    `;
-
-    // Wird später aus der GraphQL-Antwort gefüllt
-    let selectedPizzaId: number | null = null;
-
-    try {
-        const menuRes = await fetch('http://localhost:3000/graphql', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ query: graphqlQuery })
-        });
-        const menuData = await menuRes.json();
-        console.log("   Ergebnis:", JSON.stringify(menuData.data, null, 2));
-
-        // Wähle die erste zurückgegebene Pizza und verwende ihre ID
-        const items = menuData.data && menuData.data.menu ? menuData.data.menu : [];
-        if (items.length > 0) {
-            selectedPizzaId = items[0].id;
-            console.log(`   Gewählte Pizza-ID: ${selectedPizzaId}`);
-        } else {
-            console.error('   Kein Menüeintrag mit Salami gefunden. Verwende Fallback-ID.');
-        }
-    } catch (e) {
-        console.error("   Fehler bei GraphQL:", e);
-    }
+    // TODO 1: GraphQL Query formulieren und Request senden
+    // Ziel: Menü abrufen, um ID für Pizza Salami zu erhalten
+    // Host: http://localhost:3000/graphql
 
     // ---------------------------------------------------------
     // SCHRITT 2: gRPC (Pizza bestellen)
     // ---------------------------------------------------------
     console.log("\n2️⃣  Bestelle Pizza (gRPC)...");
 
-    // TODO 2: Fülle das Payload-Objekt für den gRPC-Aufruf.
-    // `proto-loader` maps snake_case to camelCase, so use camelCase here.
-        const grpcPayload = {
-            pizzaId: selectedPizzaId
-        };
-
-    grpcClient.OrderPizza(grpcPayload, (error: any, response: any) => {
-        if (error) {
-            console.error("   Fehler bei gRPC:", error);
-            return;
-        }
-        
-        console.log(`   Bestellung erfolgreich! Server sagt: "${response.message}"`);
-        console.log('   gRPC raw response:', response);
-        // `proto-loader` converts response fields to camelCase
-        const orderId = response.orderId || response.order_id;
-        console.log(`   Deine Bestell-ID lautet: ${orderId}`);
-        
-        // Gehe zu Schritt 3
-        checkOrderStatus(orderId);
-    });
+    // TODO 2: Pizza Salami per gRPC bestellen
+    // Tipp: grpcClient nutzen
+    // Anschließend checkOrderStatus(orderId); aufrufen, um den Status zu überwachen    
 }
 
 // ---------------------------------------------------------
@@ -92,21 +40,15 @@ async function checkOrderStatus(orderId: string) {
     const restUrl = `http://localhost:3000/order/${orderId}/status`;
 
     const interval = setInterval(async () => {
-        try {
-            const statusRes = await fetch(restUrl);
-            if (!statusRes.ok) {
-                console.error(`   REST-Fehler: ${statusRes.status}`);
-                return;
-            }
-            const statusData = await statusRes.json();
-            console.log(`   Aktueller Status: ${statusData.status}`);
+        // TODO: GET-Request an den REST-Endpunkt senden und den Status der Pizza abfragen
 
-            if (statusData.status === 'Zugestellt') {
-                console.log("\n🎉 Demo erfolgreich beendet!\n");
-                clearInterval(interval);
-            }
-        } catch (e) {
-            console.error("   Fehler bei REST:", e);
+        const status = "Unbekannt";
+
+        console.log(`   Aktueller Status: ${status}`);
+
+        if (status === "Zugestellt") {
+            console.log("\n🎉 Demo erfolgreich beendet!\n");
+            clearInterval(interval);
         }
     }, 1000);
 }
