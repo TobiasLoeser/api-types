@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package pizza;
+
+// Der gRPC Service für die Bestellungen
+service PizzaService {
+  rpc OrderPizza (OrderRequest) returns (OrderResponse) {}
+}
+
+// Die Anfrage des Clients
+message OrderRequest {
+  int32 pizza_id = 1;
+}
+
+// Die Antwort des Servers
+message OrderResponse {
+  string order_id = 1;
+  string message = 2;
+}
